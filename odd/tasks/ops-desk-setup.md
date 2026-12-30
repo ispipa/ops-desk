@@ -63,15 +63,15 @@ Establecer una base limpia y documentada para que los subagentes (Frontend, Back
 
 ## Criterios de aceptación
 
-- [ ] Carpeta `ops-desk` creada en la ruta aprobada.
-- [ ] `README.md` presente con identidad del producto y arquitectura.
-- [ ] `.gitignore` presente y cubriendo Python, Node, Docker, OS, IDE, secretos.
-- [ ] `.gentle-ai-instructions.md` presente con instrucciones para subagentes.
-- [ ] `odd/tasks/` creado con este documento de tarea.
-- [ ] `docs/architecture.md` y `docs/decisions.md` creados (placeholders).
-- [ ] `src/.gitkeep` creado para permitir commits de la carpeta src vacía.
-- [ ] **Git inicializado** y **primer commit realizado** con la estructura base.
-- [ ] Informe de progreso de FASE 0 entregado al usuario.
+- [x] Carpeta `ops-desk` creada en la ruta aprobada.
+- [x] `README.md` presente con identidad del producto y arquitectura.
+- [x] `.gitignore` presente y cubriendo Python, Node, Docker, OS, IDE, secretos.
+- [x] `.gentle-ai-instructions.md` presente con instrucciones para subagentes.
+- [x] `odd/tasks/` creado con este documento de tarea.
+- [x] `docs/architecture.md` y `docs/decisions.md` creados (placeholders).
+- [x] `src/.gitkeep` creado para permitir commits de la carpeta src vacía.
+- [x] **Git inicializado** y **primer commit realizado** con la estructura base.
+- [x] Informe de progreso de FASE 0 entregado al usuario (`docs/fase-0-report.md`).
 
 ## Estrategia de pruebas
 
@@ -85,11 +85,11 @@ Establecer una base limpia y documentada para que los subagentes (Frontend, Back
 
 ## Estado
 
-pendiente
+completada
 
 ## Resultado de la implementación
 
-(pendiente)
+Entorno base listo: Python venv, FastAPI backend con 12 pruebas, Angular 22 frontend con build verde, Docker Desktop instalado (engine pendiente de reinicio para activar), `docker-compose.yml` con PostgreSQL 16 listo.
 
 ## Actualización de la tarea ODD
 

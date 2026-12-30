@@ -1,8 +1,0 @@
-1. [completed] Create Python venv and install backend dependencies — python -m venv .venv + pip install -r requirements.txt
-2. [completed] Write backend package (config, database, models, schemas, crud, router, main) — All code in English per user rule
-3. [completed] Write and run backend tests (pytest) — SQLite in-memory test DB, CRUD + validation tests — all 12 passed
-4. [completed] Update .gitignore for venv and db artifacts — Add .venv/, *.db, *.sqlite3
-5. [completed] Commit backend slice (feat: incident management API) — Conventional Commits, English message
-6. [completed] Scaffold Angular 22 frontend app — npx @angular/cli@22 new frontend, standalone, SCSS
-7. [completed] Create incidents feature (service + component) in Angular — Signals, standalone component, English UI copy
-8. [completed] Commit frontend slice and close FASE 1 report — Report to user with evidence

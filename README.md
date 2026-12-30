@@ -1,42 +1,44 @@
 # Ops Desk
 
-Plataforma de operaciones empresariales independiente.
+Corporate operations platform.
 
-**Objetivo:** centralizar Dashboard, Operations Management, Integrations Hub, Automation Center, AI Assistant y Data & Reports.
+**Goal:** centralize Dashboard, Operations Management, Integrations Hub, Automation Center, AI Assistant and Data & Reports.
 
-## Arquitectura obligatoria
+## Required architecture
 
-| Capa | Tecnología |
+| Layer | Technology |
 |------|------------|
 | Frontend | Angular 22 (TypeScript, Signals, Standalone Components) |
 | Backend | Python + FastAPI (Pydantic, SQLAlchemy 2, Alembic) |
-| Base de datos | PostgreSQL |
-| Arquitectura | Modular Monolith |
-| Comunicación | REST API |
-| Integraciones | APIs y Webhooks |
-| IA | LLM + Tool Calling + RAG |
-| Infraestructura | Docker Compose |
+| Database | PostgreSQL |
+| Architecture | Modular Monolith |
+| Communication | REST API |
+| Integrations | APIs and Webhooks |
+| AI | LLM + Tool Calling + RAG |
+| Infrastructure | Docker Compose |
 
-## Fase actual
+## Current phase
 
-**FASE 0 — Environment & Project Setup** (en curso)
+**Phase 0 — Environment & Project Setup** (complete, pending Docker Desktop reboot to activate the engine)
 
-## Metodología
+## Repository status
 
-Este proyecto sigue **Organic Driven Development (ODD)** con el ecosistema Gentle-AI y los principios de **Harness Engineering**:
+- **Git:** initialized; commits: `f452fd9`, `716a4b1`, `fd96d30`, plus the infrastructure commit.
+- **Docker / PostgreSQL:** Docker Desktop installed (v29.10.2); engine activation requires a Windows reboot. `docker-compose.yml` provides a PostgreSQL 16 service (db/user/password: `opsdesk`/`opsdesk`/`opsdesk`).
 
-- Explorar antes de implementar.
-- Trabajo dividido en tareas verificables.
-- Incremental: cada funcionalidad se implementa, prueba y documenta antes de cerrar.
-- Definition of Done: código revisado, tests pasados, documentación actualizada, cambios integrados vía Git.
+## How to start
 
-## Estado del repositorio
+1. Confirm the location and authorize file creation (done).
+2. Reboot the PC if prompted, to activate the Docker Desktop engine.
+3. Start the infrastructure: `docker compose up -d` (PostgreSQL).
+4. Start the backend: from the project root, with `.venv` activated, run `python -m uvicorn main:app --reload`.
+5. Start the frontend: from `frontend/`, run `npm start` (Angular dev server with proxy to the backend on port 8000).
 
-- **Git:** pendiente de inicializar (pendiente de autorización del usuario).
-- **Docker / PostgreSQL:** pendientes de instalación (no disponibles en el entorno actual).
+## Methodology
 
-## Cómo empezar
+This project follows **Organic Driven Development (ODD)** with the Gentle-AI ecosystem and Harness Engineering principles:
 
-1. Confirma la ubicación y autoriza la creación de archivos (ya hecho).
-2. Inicializa Git cuando me lo indiques.
-3. Inicia la FASE 1 — Architecture & Foundation.
+- Explore before implementing.
+- Work divided into verifiable tasks.
+- Incremental: each feature is implemented, tested, and documented before closing.
+- Definition of Done: code reviewed, tests passed, documentation updated, changes integrated via Git.
