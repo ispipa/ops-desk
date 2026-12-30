@@ -41,3 +41,54 @@ class IncidentRead(BaseModel):
     category: Optional[str] = None
     created_at: datetime
     updated_at: Optional[datetime] = None
+
+
+TaskStatus = Literal["pending", "in_progress", "done"]
+
+
+class TaskCreate(BaseModel):
+    """Payload to create a new task."""
+
+    incident_id: int = Field(..., gt=0)
+    title: str = Field(..., min_length=1, max_length=200)
+    status: TaskStatus = "pending"
+
+
+class TaskUpdate(BaseModel):
+    """Payload to partially update a task."""
+
+    title: Optional[str] = Field(None, min_length=1, max_length=200)
+    status: Optional[TaskStatus] = None
+
+
+class TaskRead(BaseModel):
+    """Task representation returned by the API."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    incident_id: int
+    title: str
+    status: TaskStatus
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+
+
+class CommentCreate(BaseModel):
+    """Payload to create a new comment."""
+
+    incident_id: int = Field(..., gt=0)
+    author: str = Field(..., min_length=1, max_length=100)
+    body: str = Field(..., min_length=1)
+
+
+class CommentRead(BaseModel):
+    """Comment representation returned by the API."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    incident_id: int
+    author: str
+    body: str
+    created_at: datetime
