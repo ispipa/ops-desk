@@ -1,9 +1,10 @@
 """SQLAlchemy ORM models."""
 
-from sqlalchemy import Column, DateTime, Index, Integer, String, Text
+from sqlalchemy import Column, DateTime, ForeignKey, Index, Integer, String, Text
+from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
-from .database import Base
+from .base import Base
 
 
 class Incident(Base):
@@ -27,6 +28,90 @@ class Incident(Base):
         onupdate=func.now(),
     )
 
+    tasks = relationship(
+        "Task", back_populates="incident", cascade="all, delete-orphan"
+    )
+    comments = relationship(
+        "Comment", back_populates="incident", cascade="all, delete-orphan"
+    )
+    history = relationship(
+        "IncidentHistory", back_populates="incident", cascade="all, delete-orphan"
+    )
+
     __table_args__ = (
         Index("ix_incidents_status_priority", "status", "priority"),
+    )
+
+
+class Task(Base):
+    """A task attached to an incident."""
+
+    __tablename__ = "tasks"
+
+    id = Column(Integer, primary_key=True, index=True)
+    incident_id = Column(
+        Integer, ForeignKey("incidents.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    title = Column(String(200), nullable=False)
+    status = Column(String(20), nullable=False, default="pending", index=True)
+    created_at = Column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    updated_at = Column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+        onupdate=func.now(),
+    )
+
+    incident = relationship("Incident", back_populates="tasks")
+
+    __table_args__ = (
+        Index("ix_tasks_incident_status", "incident_id", "status"),
+    )
+
+
+class Comment(Base):
+    """A user comment on an incident."""
+
+    __tablename__ = "comments"
+
+    id = Column(Integer, primary_key=True, index=True)
+    incident_id = Column(
+        Integer, ForeignKey("incidents.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    author = Column(String(100), nullable=False)
+    body = Column(Text, nullable=False)
+    created_at = Column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+    incident = relationship("Incident", back_populates="comments")
+
+    __table_args__ = (
+        Index("ix_comments_incident_created", "incident_id", "created_at"),
+    )
+
+
+class IncidentHistory(Base):
+    """Immutable audit-log entry for incident state changes."""
+
+    __tablename__ = "incident_history"
+
+    id = Column(Integer, primary_key=True, index=True)
+    incident_id = Column(
+        Integer, ForeignKey("incidents.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    field = Column(String(50), nullable=False)
+    old_value = Column(String(200), nullable=True)
+    new_value = Column(String(200), nullable=True)
+    changed_by = Column(String(100), nullable=True)
+    changed_at = Column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+    incident = relationship("Incident", back_populates="history")
+
+    __table_args__ = (
+        Index("ix_history_incident_changed", "incident_id", "changed_at"),
     )
