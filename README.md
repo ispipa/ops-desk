@@ -24,9 +24,10 @@ Plataforma de operaciones empresariales independiente. Centraliza Dashboard, Ope
 ## Estado del repositorio
 
 - **Git:** inicializado; commits base `f452fd9` (chore), `716a4b1` (backend), `fd96d30` (frontend), `14fac8a` (cierre FASE 0).
-- **Docker / PostgreSQL:** Docker Desktop 29.10.2 + Compose 5.8.1 **activo** (WSL2, Ubuntu running). Contenedor `ops-desk-postgres` **healthy** en `localhost:5432` (db/user/password: `opsdesk`/`opsdesk`/`opsdesk`).
-- **Backend:** FastAPI + 12 tests pasando (SQLite en-memoria para tests locales).
+- **Docker / PostgreSQL:** Docker Desktop 29.10.2 + Compose 5.8.1 **activo** (WSL2, Ubuntu running). Contenedor `ops-desk-postgres` **healthy** en `localhost:5432` (db/user/password: `opsdesk`/`opsdesk`/`opsdesk`), y servicio `ops-desk-backend` en `localhost:8000`.
+- **Backend:** FastAPI + 12 tests pasando (SQLite en-memoria para tests locales; en Docker corre contra PostgreSQL).
 - **Frontend:** Angular 22 scaffold + incidents feature (Signals, Standalone Components).
+- **QA:** `qa/` con tests de integración (pytest contra PostgreSQL), e2e (Playwright) y visuales.
 
 ## Cómo levantar el proyecto
 
@@ -54,14 +55,16 @@ npm install
 cd ..
 ```
 
-### 2. Levantar infraestructura (PostgreSQL)
+### 2. Levantar infraestructura (PostgreSQL + Backend)
 
 ```bash
 docker compose up -d
-# Verificar: docker compose ps  →  ops-desk-postgres (healthy)
+# Verificar: docker compose ps  →  ops-desk-postgres (healthy) + ops-desk-backend (up)
 ```
 
-### 3. Backend (FastAPI)
+Con Docker, el backend levanta en `http://localhost:8000` (docs Swagger en `/docs`) y se conecta a PostgreSQL vía `DATABASE_URL`.
+
+### 3. Backend (FastAPI) — opcional fuera de Docker
 
 Desde la raíz del proyecto, con `.venv` activado:
 
@@ -69,7 +72,7 @@ Desde la raíz del proyecto, con `.venv` activado:
 # Para desarrollo con SQLite (tests locales):
 python -m uvicorn backend.main:create_app --reload
 
-# Para desarrollo con PostgreSQL real (requiere FASE 1 config):
+# Para desarrollo con PostgreSQL real:
 DATABASE_URL="postgresql://opsdesk:opsdesk@localhost:5432/opsdesk" python -m uvicorn backend.main:create_app --reload
 ```
 
@@ -95,7 +98,8 @@ pytest -q          # 12 tests (SQLite in-memory)
 
 # Frontend
 cd frontend
-npm test           # Angular testing (karma/jasmine)
+npm test           # Angular testing (Vitest)
+npm run test:e2e   # Playwright e2e (requiere backend+frontend arriba)
 ```
 
 ## Metodología

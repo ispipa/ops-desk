@@ -115,3 +115,19 @@ Registro de decisiones arquitectónicas y técnicas relevantes. Cada entrada deb
 ---
 
 *Actualizado: sesión 2 (post-reboot). Cada nueva decisión arquitectónica debe añadirse aquí antes de implementarse.*
+---
+
+## ADR-0004: Backend como servicio Docker en docker-compose
+
+**Fecha:** 2026-12-30  
+**Estado:** Aceptada  
+**Contexto:** FASE 1 (T1/T6) — El backend corría solo en la máquina local con uvicorn mientras PostgreSQL corría en Docker; arranque inconsistente entre entornos.
+
+**Decisión:** Añadir el servicio `backend` al `docker-compose.yml` (imagen construida desde `backend/Dockerfile`, `DATABASE_URL=postgresql://opsdesk:opsdesk@postgres:5432/opsdesk`, `depends_on` postgres healthy, `--reload` para desarrollo). El frontend sigue corriendo en la máquina con `ng serve` + proxy a `localhost:8000`. Uvicorn fuera de Docker queda como alternativa opcional para tests locales con SQLite.
+
+**Consecuencias:**
+- ✅ Un solo comando (`docker compose up -d`) levanta PostgreSQL + backend
+- ✅ Entorno reproducible y consistente entre devs/CI
+- ✅ Migraciones Alembic aplicables desde local o desde el contenedor
+- ⚠️ El rebuild del contenedor es necesario cuando cambian dependencias (`requirements.txt`)
+- ⚠️ Montaje de volumen `./backend:/app` requiere mantener el `Dockerfile` al día
