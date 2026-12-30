@@ -1,0 +1,79 @@
+.ng-container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.form-container {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 12px;
+}
+
+label {
+  margin-bottom: 5px;
+  font-weight: bold;
+}
+
+input, textarea, select {
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.btn-primary {
+  background-color: #007bff;
+  color: white;
+  padding: 10px 15px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.btn-primary:disabled {
+  background-color: #ccc;
+  cursor: not-allowed;
+}
+
+.incident-list {
+  margin-top: 20px;
+}
+
+.incident-list li {
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.badge {
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: white;
+}
+
+.badge.priority-medium { background-color: #ffcc00; }
+.badge.priority-medium { background-color: #ffcc00; }
+.badge.priority-high { background-color: #ff0000; }
+.badge.priority-critical { background-color: #800080; }
+
+.badge.status-open { background-color: #1e7e00; }
+.badge.status-in_progress { background-color: #ff9800; }
+.badge.status-resolved { background-color: #4caf50; }
+.badge.status-closed { background-color: #607d8b; }
+
+.empty-state {
+  text-align: center;
+  color: #666;
+  margin: 40px 0;
+}
