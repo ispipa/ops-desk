@@ -1,6 +1,6 @@
 # Agentes del Proyecto Ops Desk
 
-Este documento define los 9 agentes especializados que conforman el equipo multidisciplinar de Ops Desk, sus responsabilidades, tecnologías asignadas y reglas de coordinación.
+Este documento define los 11 agentes especializados que conforman el equipo multidisciplinar de Ops Desk, sus responsabilidades, tecnologías asignadas y reglas de coordinación.
 
 ---
 
@@ -192,6 +192,37 @@ Calidad global del producto. **No delegar completamente la integración.**
 
 ---
 
+## 10. SECURITY RESEARCHER (DEFENSIVO)
+
+### Funciones
+- Auditar código contra OWASP Top 10
+- Auditar dependencias (pip audit, npm audit)
+- Revisar CORS, headers, secrets, docker
+- Proponer fixes concretos para vulnerabilidades encontradas
+- Mantener documentación de seguridad actualizada
+
+### Restricciones
+- No modificar código fuente directamente, solo proponer fixes
+- No tener acceso a entornos de producción sin autorización
+
+---
+
+## 11. RED TEAM (OFENSIVO)
+
+### Funciones
+- Atacar la app desplegada (sin ver el código)
+- Probar inyecciones, IDOR, XSS, auth bypass
+- Usar herramientas: ZAP, nuclei, scripts propios
+- Reportar hallazgos con pasos de reproducción
+- Colaborar con Security Researcher para validar fixes
+
+### Restricciones
+- No modificar código fuente directamente
+- No tener acceso a repositorios internos sin autorización
+- Debe operar en entorno de staging o producción con autorización explícita
+
+---
+
 ## COORDINACIÓN ENTRE AGENTES
 
 ### Reglas de coordinación (del prompt §5)
@@ -212,6 +243,20 @@ Calidad global del producto. **No delegar completamente la integración.**
 - Modificar las mismas migraciones
 - Modificar los mismos contratos API
 - Configuraciones compartidas
+
+### Regla de resolución en todas las capas
+
+Si un hallazgo puede resolverse en más de una capa (por ejemplo DevOps y además backend o frontend), **no se resuelve solo en una**: se arregla en todas las capas aplicables. El ticket permanece abierto hasta que cada capa afectada haya aplicado su fix.
+
+| Hallazgo | Capas afectadas | Quién corrige |
+|----------|-----------------|---------------|
+| Exposición de datos sensibles | Backend (validación/serialización) + Frontend (presentación) | Ambos |
+| CORS permisivo | Backend (config) + DevOps (entorno) | Ambos |
+| Dependencia vulnerable | Backend (requirements) + DevOps (rebuild imagen) | Ambos |
+| Header faltante | Backend (middleware) + DevOps (proxy/reverse) | Ambos |
+| Falta validación de input | Backend (Pydantic) + Frontend (formulario) | Ambos |
+
+**Regla:** el ticket lista sus `affects`; se cierra solo cuando **todas** las capas listadas tienen su fix verificado.
 
 ### Entregables de cada subagente
 - Resumen del trabajo realizado
@@ -282,6 +327,8 @@ Ninguna tarea se considera terminada hasta cumplir:
 | AI Engineer | ⏳ Pendiente | FASE 6 |
 | QA & Test Engineer | ⏳ Pendiente | FASE 8 |
 | DevOps & Security | ✅ FASE 0 completada | Docker + compose |
+| Security Researcher | ⏳ Pendiente | Auditoría de seguridad defensiva |
+| Red Team | ⏳ Pendiente | Pruebas de ataque ofensivas |
 
 ---
 
