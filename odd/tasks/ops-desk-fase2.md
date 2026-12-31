@@ -53,10 +53,10 @@ Scripts/commands documentados en README: levantar Docker, arrancar backend (uvic
 |----|-------|-------|------|--------|
 | T1 | Implementar autenticación JWT + endpoints de login/logout | S2, S3 | worker (gentle-ai-worker, surfaces: backend/) | ✅ done — commit 429baa5 (register, login, refresh, me, change-password + 13 tests) |
 | T2 | Implementar gestión completa de assignees, estados y prioridades | S1, S3 | worker (gentle-ai-worker, surfaces: backend/) | ✅ done — commit c66d31f (states/priorities/assignees CRUD + 12 tests) |
-| T3 | Implementar CRUD completo de comentarios con historial auditivo | S1, S2, S3 | worker (gentle-ai-worker, surfaces: backend/) | pending |
-| T4 | Tests de integración contra PostgreSQL real (docker compose up + pytest) | S3 | inline + verify | pending |
-| T5 | Frontend: conectar autenticación y gestión de estados de carga/error | S4, S5 | worker (gentle-ai-worker, surfaces: frontend/) | pending |
-| T6 | Configuración de desarrollo: scripts npm/py + documentación README | S6 | inline | pending |
+| T3 | Implementar CRUD completo de comentarios con historial auditivo | S1, S2, S3 | worker (gentle-ai-worker, surfaces: backend/) | ✅ done — commit c326839 (routers/comments.py + 9 tests; 46 backend tests pass) |
+| T4 | Tests de integración contra PostgreSQL real (docker compose up + pytest) | S3 | inline + verify | ✅ done — commit c326839 (38 tests: auth 20, incidents 8, operations 10) |
+| T5 | Frontend: conectar autenticación y gestión de estados de carga/error | S4, S5 | worker (gentle-ai-worker, surfaces: frontend/) | ✅ done — commits c326839, 6d6346b, 65ba5cd, b855fa8 (Signal Forms migration; build + 2 tests pass) |
+| T6 | Configuración de desarrollo: scripts npm/py + documentación README | S6 | inline | ✅ done — commit 45f9982 (run-all.sh fixed + README updated) |
 
 ## Log
 
