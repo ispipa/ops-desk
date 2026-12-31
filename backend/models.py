@@ -169,6 +169,7 @@ class State(Base):
     )
 
     incidents = relationship("Incident", back_populates="state_obj")
+    operations = relationship("Operation", back_populates="state_obj")
 
 
 
@@ -193,6 +194,7 @@ class Priority(Base):
     )
 
     incidents = relationship("Incident", back_populates="priority_obj")
+    operations = relationship("Operation", back_populates="priority_obj")
 
 
 
@@ -217,5 +219,38 @@ class Assignee(Base):
     )
 
     tasks = relationship("Task", back_populates="assignee_obj")
+    operations = relationship("Operation", back_populates="assignee_obj")
 
+
+class Operation(Base):
+    """An operational task/work item tracked by the Operations module."""
+
+    __tablename__ = "operations"
+
+    id = Column(Integer, primary_key=True, index=True)
+    title = Column(String(200), nullable=False, index=True)
+    description = Column(Text, nullable=True)
+    status = Column(String(20), nullable=False, default="open", index=True)
+    priority = Column(String(20), nullable=False, default="medium", index=True)
+    category = Column(String(100), nullable=True)
+    state_id = Column(Integer, ForeignKey("states.id", ondelete="SET NULL"), nullable=True, index=True)
+    priority_id = Column(Integer, ForeignKey("priorities.id", ondelete="SET NULL"), nullable=True, index=True)
+    assignee_id = Column(Integer, ForeignKey("assignees.id", ondelete="SET NULL"), nullable=True, index=True)
+    created_at = Column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    updated_at = Column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+        onupdate=func.now(),
+    )
+
+    state_obj = relationship("State", back_populates="operations")
+    priority_obj = relationship("Priority", back_populates="operations")
+    assignee_obj = relationship("Assignee", back_populates="operations")
+
+    __table_args__ = (
+        Index("ix_operations_status_priority", "status", "priority"),
+    )
 

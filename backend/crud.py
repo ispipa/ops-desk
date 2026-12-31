@@ -319,3 +319,108 @@ def delete_assignee(db: Session, assignee_id: int) -> bool:
     db.commit()
     return True
 
+
+# --- Operations CRUD ---
+
+def create_operation(db: Session, operation: schemas.OperationCreate) -> Optional[models.Operation]:
+    """Persist a new operation linked to state, priority and assignee."""
+    db_operation = models.Operation(
+        title=operation.title,
+        description=operation.description,
+        priority=operation.priority,
+        category=operation.category,
+        state_id=operation.state_id,
+        priority_id=operation.priority_id,
+        assignee_id=operation.assignee_id,
+        status="open",
+    )
+    db.add(db_operation)
+    db.commit()
+    db.refresh(db_operation)
+    return db_operation
+
+
+def get_operation(db: Session, operation_id: int) -> Optional[models.Operation]:
+    """Fetch a single operation by its primary key."""
+    return db.get(models.Operation, operation_id)
+
+
+def list_operations(
+    db: Session,
+    skip: int = 0,
+    limit: int = 100,
+    status: Optional[str] = None,
+    priority: Optional[str] = None,
+    category: Optional[str] = None,
+    state_id: Optional[int] = None,
+    assignee_id: Optional[int] = None,
+) -> list[models.Operation]:
+    """Paginate and filter the operations list."""
+    query = select(models.Operation)
+    if status:
+        query = query.where(models.Operation.status == status)
+    if priority:
+        query = query.where(models.Operation.priority == priority)
+    if category:
+        query = query.where(models.Operation.category == category)
+    if state_id is not None:
+        query = query.where(models.Operation.state_id == state_id)
+    if assignee_id is not None:
+        query = query.where(models.Operation.assignee_id == assignee_id)
+    query = query.order_by(models.Operation.id.desc()).offset(skip).limit(limit)
+    return list(db.scalars(query).all())
+
+
+def update_operation(
+    db: Session,
+    operation_id: int,
+    operation: schemas.OperationUpdate,
+) -> Optional[models.Operation]:
+    """Partially update an existing operation."""
+    db_operation = db.get(models.Operation, operation_id)
+    if not db_operation:
+        return None
+    update_data = operation.model_dump(exclude_unset=True)
+    for field, value in update_data.items():
+        setattr(db_operation, field, value)
+    db.commit()
+    db.refresh(db_operation)
+    return db_operation
+
+
+def delete_operation(db: Session, operation_id: int) -> bool:
+    """Remove an operation from the database."""
+    db_operation = db.get(models.Operation, operation_id)
+    if not db_operation:
+        return False
+    db.delete(db_operation)
+    db.commit()
+    return True
+
+
+def get_operations_stats(db: Session) -> dict:
+    """Return statistics about operations: total, by status, by priority."""
+    from sqlalchemy import func
+
+    total = db.scalar(select(func.count()).select_from(models.Operation)) or 0
+
+    by_status = (
+        db.query(models.Operation.status, func.count(models.Operation.id))
+        .group_by(models.Operation.status)
+        .all()
+    )
+    by_status_dict = {status: count for status, count in by_status}
+
+    by_priority = (
+        db.query(models.Operation.priority, func.count(models.Operation.id))
+        .group_by(models.Operation.priority)
+        .all()
+    )
+    by_priority_dict = {priority: count for priority, count in by_priority}
+
+    return {
+        "total": total,
+        "by_status": by_status_dict,
+        "by_priority": by_priority_dict,
+    }
+

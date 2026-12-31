@@ -193,3 +193,62 @@ class AssigneeRead(BaseModel):
     name: str
     email: Optional[str] = None
     role: Optional[str] = None
+
+
+# --- Operations ---
+
+OperationStatus = Literal["open", "in_progress", "resolved", "closed"]
+OperationPriority = Literal["low", "medium", "high", "critical"]
+
+
+class OperationCreate(BaseModel):
+    """Payload to create a new operation."""
+
+    title: str = Field(..., min_length=1, max_length=200)
+    description: Optional[str] = Field(None, max_length=2000)
+    priority: OperationPriority = "medium"
+    category: Optional[str] = Field(None, max_length=100)
+    state_id: Optional[int] = Field(None, gt=0)
+    priority_id: Optional[int] = Field(None, gt=0)
+    assignee_id: Optional[int] = Field(None, gt=0)
+
+
+class OperationUpdate(BaseModel):
+    """Payload to partially update an operation."""
+
+    title: Optional[str] = Field(None, min_length=1, max_length=200)
+    description: Optional[str] = Field(None, max_length=2000)
+    status: Optional[OperationStatus] = None
+    priority: Optional[OperationPriority] = None
+    category: Optional[str] = Field(None, max_length=100)
+    state_id: Optional[int] = Field(None, gt=0)
+    priority_id: Optional[int] = Field(None, gt=0)
+    assignee_id: Optional[int] = Field(None, gt=0)
+
+
+class OperationRead(BaseModel):
+    """Operation representation returned by the API."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    title: str
+    description: Optional[str] = None
+    status: OperationStatus
+    priority: OperationPriority
+    category: Optional[str] = None
+    state_id: Optional[int] = None
+    priority_id: Optional[int] = None
+    assignee_id: Optional[int] = None
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+
+
+class OperationsStats(BaseModel):
+    """Operations statistics summary."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    total: int
+    by_status: dict[str, int]
+    by_priority: dict[str, int]
