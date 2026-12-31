@@ -1,13 +1,20 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { Incident, IncidentsService } from './incidents.service';
+import { FormField } from '@angular/forms/signals';
+import { form, required } from '@angular/forms/signals';
+import { Incident, IncidentCreate } from '../models';
+import { IncidentsService } from './incidents.service';
 
-type IncidentCreate = Omit<Incident, 'id' | 'created_at' | 'updated_at'>;
+interface IncidentFormData {
+  title: string;
+  description: string;
+  priority: 'low' | 'medium' | 'high' | 'critical';
+  status: 'open' | 'in_progress' | 'resolved' | 'closed';
+  category: string;
+}
 
 @Component({
   selector: 'app-incidents',
-  standalone: true,
-  imports: [FormsModule],
+  imports: [FormField],
   templateUrl: './incidents.component.html',
   styleUrl: './incidents.component.css',
 })
@@ -18,13 +25,17 @@ export class IncidentsComponent implements OnInit {
   readonly error = signal<string | null>(null);
   readonly loading = signal(false);
 
-  newIncident: IncidentCreate = {
+  readonly model = signal<IncidentFormData>({
     title: '',
     description: '',
     priority: 'medium',
     status: 'open',
     category: '',
-  };
+  });
+
+  readonly form = form(this.model, (schemaPath) => {
+    required(schemaPath.title);
+  });
 
   ngOnInit(): void {
     this.loadIncidents();
@@ -46,27 +57,27 @@ export class IncidentsComponent implements OnInit {
   }
 
   createIncident(): void {
-    if (this.newIncident.title.trim() === '') {
+    if (!this.form().valid() || this.loading()) {
       return;
     }
-    this.service.create(this.newIncident).subscribe({
+    const values = this.model() as IncidentCreate;
+    if (values.title.trim() === '') {
+      return;
+    }
+    this.service.create(values).subscribe({
       next: () => {
-        this.resetForm();
+        this.form().value.set({
+          title: '',
+          description: '',
+          priority: 'medium',
+          status: 'open',
+          category: '',
+        });
         this.loadIncidents();
       },
       error: () => {
         this.error.set('Failed to create incident');
       },
     });
-  }
-
-  private resetForm(): void {
-    this.newIncident = {
-      title: '',
-      description: '',
-      priority: 'medium',
-      status: 'open',
-      category: '',
-    };
   }
 }

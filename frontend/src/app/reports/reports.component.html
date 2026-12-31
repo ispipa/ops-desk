@@ -1,0 +1,74 @@
+<div class="reports-container">
+  <h2>Reportes Operaciones</h2>
+
+  @if (loading()) {
+    <div class="loading">Cargando reportes...</div>
+  }
+
+  @if (error()) {
+    <div class="error">{{ error() }}</div>
+  }
+
+  @if (!loading() && !error()) {
+    <div class="stats-grid">
+      <div class="stat-card total">
+        <span class="stat-label">Total Operaciones</span>
+        <span class="stat-value">{{ stats().total }}</span>
+      </div>
+      @for (item of stats().by_status | keyvalue; track item.key) {
+        <div class="stat-card status-{{ item.key }}">
+          <span class="stat-label">Estado: {{ item.key }}</span>
+          <span class="stat-value">{{ item.value }}</span>
+        </div>
+      }
+      @for (item of stats().by_priority | keyvalue; track item.key) {
+        <div class="stat-card priority-{{ item.key }}">
+          <span class="stat-label">Prioridad: {{ item.key }}</span>
+          <span class="stat-value">{{ item.value }}</span>
+        </div>
+      }
+    </div>
+
+    <div class="reports-grid">
+      <div class="report-card">
+        <h3>Resumen por Estado</h3>
+        <div class="stat-item">
+          <span class="stat-label">Open</span>
+          <span class="stat-value">{{ stats().by_status['open'] || 0 }}</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">In Progress</span>
+          <span class="stat-value">{{ stats().by_status['in_progress'] || 0 }}</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Resolved</span>
+          <span class="stat-value">{{ stats().by_status['resolved'] || 0 }}</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Closed</span>
+          <span class="stat-value">{{ stats().by_status['closed'] || 0 }}</span>
+        </div>
+      </div>
+
+      <div class="report-card">
+        <h3>Resumen por Prioridad</h3>
+        <div class="stat-item">
+          <span class="stat-label">Low</span>
+          <span class="stat-value">{{ stats().by_priority['low'] || 0 }}</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Medium</span>
+          <span class="stat-value">{{ stats().by_priority['medium'] || 0 }}</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">High</span>
+          <span class="stat-value">{{ stats().by_priority['high'] || 0 }}</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Critical</span>
+          <span class="stat-value">{{ stats().by_priority['critical'] || 0 }}</span>
+        </div>
+      </div>
+    </div>
+  }
+</div>

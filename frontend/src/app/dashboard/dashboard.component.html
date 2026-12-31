@@ -1,0 +1,96 @@
+<div class="dashboard">
+  <h2>Dashboard Operaciones</h2>
+
+  @if (loading()) {
+    <div class="loading">Cargando...</div>
+  } @else {
+    <!-- Tarjetas de estadísticas -->
+    <div class="stats-grid">
+      <div class="stat-card total">
+        <span class="stat-label">Total Operaciones</span>
+        <span class="stat-value">{{ stats().total }}</span>
+      </div>
+
+      @for (item of stats().by_status | keyvalue; track item.key) {
+        <div class="stat-card status-{{ item.key }}">
+          <span class="stat-label">Estado: {{ item.key }}</span>
+          <span class="stat-value">{{ item.value }}</span>
+        </div>
+      }
+
+      @for (item of stats().by_priority | keyvalue; track item.key) {
+        <div class="stat-card priority-{{ item.key }}">
+          <span class="stat-label">Prioridad: {{ item.key }}</span>
+          <span class="stat-value">{{ item.value }}</span>
+        </div>
+      }
+    </div>
+
+    <!-- Filtros -->
+    <div class="filters">
+      <select [formField]="form.status" (change)="loadStats()">
+        <option value="">Todos los estados</option>
+        <option value="open">Open</option>
+        <option value="in_progress">In Progress</option>
+        <option value="resolved">Resolved</option>
+        <option value="closed">Closed</option>
+      </select>
+
+      <select [formField]="form.priority" (change)="loadStats()">
+        <option value="">Todas las prioridades</option>
+        <option value="low">Low</option>
+        <option value="medium">Medium</option>
+        <option value="high">High</option>
+        <option value="critical">Critical</option>
+      </select>
+    </div>
+
+    <!-- Formulario crear operación -->
+    <form (ngSubmit)="onSubmit()" class="operation-form">
+      <h3>Nueva Operación</h3>
+
+      <div class="field">
+        <label for="title">Título</label>
+        <input id="title" [formField]="form.title" />
+      </div>
+
+      <div class="field">
+        <label for="description">Descripción</label>
+        <textarea id="description" [formField]="form.description"></textarea>
+      </div>
+
+      <div class="field">
+        <label for="priority">Prioridad</label>
+        <select id="priority" [formField]="form.priority">
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+          <option value="critical">Critical</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="status">Estado</label>
+        <select id="status" [formField]="form.status">
+          <option value="open">Open</option>
+          <option value="in_progress">In Progress</option>
+          <option value="resolved">Resolved</option>
+          <option value="closed">Closed</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="category">Categoría</label>
+        <input id="category" [formField]="form.category" placeholder="Categoría" />
+      </div>
+
+      @if (error()) {
+        <div class="error">{{ error() }}</div>
+      }
+
+      <button type="submit" [disabled]="!form().valid() || loading()">
+        {{ loading() ? 'Guardando...' : 'Crear Operación' }}
+      </button>
+    </form>
+  }
+</div>
