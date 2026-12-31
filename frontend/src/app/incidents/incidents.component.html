@@ -1,22 +1,22 @@
 <div class="container">
   <h2>Incidents</h2>
 
-  <form #form="ngForm" class="incident-form" (ngSubmit)="createIncident()">
+  <form [formGroup]="form" (ngSubmit)="createIncident()">
     <div class="field">
       <label for="title">Title</label>
-      <input id="title" name="title" [(ngModel)]="newIncident.title" required>
+      <input id="title" formControlName="title" />
     </div>
 
     <div class="field">
       <label for="description">Description</label>
-      <textarea id="description" name="description" [(ngModel)]="newIncident.description"></textarea>
+      <textarea id="description" formControlName="description"></textarea>
     </div>
 
     <div class="field">
       <label for="priority">Priority</label>
-      <select id="priority" name="priority" [(ngModel)]="newIncident.priority">
+      <select id="priority" formControlName="priority">
         <option value="low">Low</option>
-        <option value="medium" selected>Medium</option>
+        <option value="medium">Medium</option>
         <option value="high">High</option>
         <option value="critical">Critical</option>
       </select>
@@ -24,7 +24,7 @@
 
     <div class="field">
       <label for="status">Status</label>
-      <select id="status" name="status" [(ngModel)]="newIncident.status">
+      <select id="status" formControlName="status">
         <option value="open">Open</option>
         <option value="in_progress">In Progress</option>
         <option value="resolved">Resolved</option>
@@ -34,7 +34,7 @@
 
     <div class="field">
       <label for="category">Category</label>
-      <input id="category" name="category" [(ngModel)]="newIncident.category" placeholder="Category">
+      <input id="category" formControlName="category" placeholder="Category" />
     </div>
 
     <button type="submit" class="btn-primary" [disabled]="form.invalid">Create Incident</button>

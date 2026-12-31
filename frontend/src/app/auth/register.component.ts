@@ -1,35 +1,50 @@
-import { Component, inject } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { Component, inject, signal } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from './auth.service';
 import { Router } from '@angular/router';
-import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [FormsModule, CommonModule],
+  imports: [ReactiveFormsModule],
   templateUrl: './register.component.html',
-  styleUrls: ['./register.component.css'],
+  styleUrl: './register.component.css',
 })
 export class RegisterComponent {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
-  username = '';
-  password = '';
-  confirmPassword = '';
-  error: string | null = null;
+  readonly error = signal<string | null>(null);
+  readonly submitting = signal(false);
+
+  readonly form = new FormGroup({
+    username: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    password: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.minLength(6)],
+    }),
+    confirmPassword: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required],
+    }),
+  });
 
   onSubmit(): void {
-    this.error = null;
-    if (this.password !== this.confirmPassword) {
-      this.error = 'Las contraseñas no coinciden';
+    if (this.form.invalid || this.submitting()) {
       return;
     }
-    this.auth.register({ username: this.username, password: this.password }).subscribe({
+    this.error.set(null);
+    const { username, password, confirmPassword } = this.form.getRawValue();
+    if (password !== confirmPassword) {
+      this.error.set('Las contraseñas no coinciden');
+      return;
+    }
+    this.submitting.set(true);
+    this.auth.register({ username, password }).subscribe({
       next: () => this.router.navigateByUrl('/login'),
-      error: (err: { error?: { detail?: string } }) => {
-        this.error = err.error?.detail || 'No se pudo registrar';
+      error: (err: any) => {
+        this.error.set(err?.error?.detail || 'No se pudo registrar');
+        this.submitting.set(false);
       },
     });
   }
