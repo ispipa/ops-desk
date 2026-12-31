@@ -46,6 +46,15 @@ def list_operations_endpoint(
 
 
 @router.get(
+    "/stats", response_model=schemas.OperationsStats, summary="Operations statistics"
+)
+def get_operations_stats_endpoint(db: Session = Depends(get_db)) -> schemas.OperationsStats:
+    """Return statistics: total, by status, by priority."""
+    stats = crud.get_operations_stats(db)
+    return schemas.OperationsStats.model_validate(stats)
+
+
+@router.get(
     "/{operation_id}", response_model=schemas.OperationRead, summary="Retrieve an operation by ID"
 )
 def get_operation_endpoint(operation_id: int, db: Session = Depends(get_db)) -> schemas.OperationRead:
@@ -79,12 +88,3 @@ def delete_operation_endpoint(operation_id: int, db: Session = Depends(get_db)) 
     ok = crud.delete_operation(db, operation_id)
     if not ok:
         raise HTTPException(status_code=404, detail="Operation not found")
-
-
-@router.get(
-    "/stats", response_model=schemas.OperationsStats, summary="Operations statistics"
-)
-def get_operations_stats_endpoint(db: Session = Depends(get_db)) -> schemas.OperationsStats:
-    """Return statistics: total, by status, by priority."""
-    stats = crud.get_operations_stats(db)
-    return schemas.OperationsStats.model_validate(stats)
