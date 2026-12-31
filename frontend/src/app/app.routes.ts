@@ -1,8 +1,18 @@
 import { Routes } from '@angular/router';
 import { IncidentsComponent } from './incidents/incidents.component';
+import { LoginComponent } from './auth/login.component';
+import { RegisterComponent } from './auth/register.component';
+import { authGuard } from './auth/auth.guard';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'incidents', pathMatch: 'full' },
-  { path: 'incidents', component: IncidentsComponent, title: 'Incidents' },
+  { path: 'login', component: LoginComponent, title: 'Login' },
+  { path: 'register', component: RegisterComponent, title: 'Registro' },
+  {
+    path: 'incidents',
+    component: IncidentsComponent,
+    title: 'Incidents',
+    canActivate: [authGuard],
+  },
   { path: '**', redirectTo: 'incidents' },
 ];
