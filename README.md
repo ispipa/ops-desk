@@ -15,19 +15,13 @@ Plataforma de operaciones empresariales independiente. Centraliza Dashboard, Ope
 | IA | LLM + Tool Calling + RAG |
 | Infraestructura | Docker Compose |
 
-## Fase actual
-
-**FASE 0 — Environment & Project Setup** ✅ **Completada** (commit `14fac8a` en `main`).
-
-**Próxima:** FASE 1 — Architecture & Foundation (ver `odd/tasks/ops-desk-fase1.md`).
-
 ## Estado del repositorio
 
-- **Git:** inicializado; commits base `f452fd9` (chore), `716a4b1` (backend), `fd96d30` (frontend), `14fac8a` (cierre FASE 0).
-- **Docker / PostgreSQL:** Docker Desktop 29.10.2 + Compose 5.8.1 **activo** (WSL2, Ubuntu running). Contenedor `ops-desk-postgres` **healthy** en `localhost:5432` (db/user/password: `opsdesk`/`opsdesk`/`opsdesk`), y servicio `ops-desk-backend` en `localhost:8000`.
-- **Backend:** FastAPI + 12 tests pasando (SQLite en-memoria para tests locales; en Docker corre contra PostgreSQL).
-- **Frontend:** Angular 22 scaffold + incidents feature (Signals, Standalone Components).
-- **QA:** `qa/` con tests de integración (pytest contra PostgreSQL), e2e (Playwright) y visuales.
+- **Git:** branch `feature/fase1-foundation` con 20 commits desde `main`
+- **Docker / PostgreSQL:** Docker Desktop 29.10.2 + Compose 5.8.1 **activo**. Contenedor `ops-desk-postgres` **healthy** en `localhost:5432` (db/user/password: `opsdesk`/`opsdesk`/`opsdesk`), y servicio `ops-desk-backend` en `localhost:8000`.
+- **Backend:** FastAPI 0.115+ + SQLAlchemy 2.0 + Pydantic v2 + 46 tests pasando (SQLite en-memoria para tests locales; en Docker corre contra PostgreSQL).
+- **Frontend:** Angular 22.3.4 con Signal Forms, signals, `@Service()`, `inject()`; build y 2 tests pasando.
+- **QA:** `qa/` con tests de integración (pytest contra PostgreSQL): auth 20, incidents 8, operations 10 (38 total). E2e (Playwright) y visuales.
 
 ## Cómo levantar el proyecto
 
@@ -59,64 +53,48 @@ cd ..
 
 ```bash
 docker compose up -d
-# Verificar: docker compose ps  →  ops-desk-postgres (healthy) + ops-desk-backend (up)
+# Verificar: docker compose ps → ops-desk-postgres (healthy) + ops-desk-backend (up)
 ```
 
-Con Docker, el backend levanta en `http://localhost:8000` (docs Swagger en `/docs`) y se conecta a PostgreSQL vía `DATABASE_URL`.
-
-### 3. Backend (FastAPI) — opcional fuera de Docker
-
-Desde la raíz del proyecto, con `.venv` activado:
+O usar el script de orquestación (desde la raíz):
 
 ```bash
-# Para desarrollo con SQLite (tests locales):
-python -m uvicorn backend.main:create_app --reload
-
-# Para desarrollo con PostgreSQL real:
-DATABASE_URL="postgresql://opsdesk:opsdesk@localhost:5432/opsdesk" python -m uvicorn backend.main:create_app --reload
+./qa/scripts/run-all.sh
 ```
 
-La API estará en `http://localhost:8000` (docs Swagger en `/docs`).
-
-### 4. Frontend (Angular)
+### 3. Levantar el frontend
 
 ```bash
 cd frontend
 npm start
-# o: ng serve --proxy-config proxy.conf.json
+# UI: http://localhost:4200 (proxy → :8000)
 ```
 
-La app estará en `http://localhost:4200` (proxy a backend en `:8000`).
-
-### 5. Tests
+### 4. Ejecutar tests
 
 ```bash
-# Backend
-source .venv/bin/activate
-pytest -q          # 12 tests (SQLite in-memory)
-# pytest -q -k "not sqlite"  # cuando existan tests de integración contra PG
+# Backend (SQLite in-memory, 46 tests)
+pytest -q
+
+# Backend + QA integration (contra PostgreSQL, 38 tests)
+pytest -q backend/tests/ qa/backend/
 
 # Frontend
-cd frontend
-npm test           # Angular testing (Vitest)
-npm run test:e2e   # Playwright e2e (requiere backend+frontend arriba)
+cd frontend && npm test
 ```
 
-## Metodología
+## Herramientas de seguridad
 
-Este proyecto sigue **Organic Driven Development (ODD)** con el ecosistema Gentle-AI y principios de Harness Engineering:
+- Scripts: `security/audit-deps.sh`, `security/headers-check.sh`
+- Pentest: `security/pentest/nuclei_scan.sh`, `security/pentest/zap_scan.sh`
+- Checklist: `security/checklist.md` (B01-B07)
 
-- Explorar antes de implementar.
-- Trabajo dividido en tareas verificables con specs S# y tasks T#.
+## Documentación
 
-## Comandos de desarrollo
+- `AGENTS.md` — reglas de agentes y coordinación
+- `ANGULAR_22_MIGRATION_GUIDE.md` — migración a Angular 22
+- `odd/tasks/` — tareas y especificaciones ODD
 
-- **Seed data mínimo:** `python -m qa.fixtures.seed_incidents` (crea incidentes base en PostgreSQL)
-- **Orchestración completa (Docker + backend + frontend):** `bash qa/scripts/run-all.sh`
-- **Tests backend (SQLite):** `pytest -q` (desde `.venv/bin/activate`)
-- **Tests frontend (Vitest):** `npm test` desde `frontend/`
-- **Tests e2e (Playwright):** `npm run test:e2e` desde `frontend/` (requiere backend+frontend arriba)
-- Incremental: cada feature se implementa, testa y documenta antes de cerrar.
-- Definition of Done: código revisado, tests pasados, documentación actualizada, cambios integrados vía Git.
+---
 
-Ver `AGENTS.md` para los 9 agentes del equipo, `docs/architecture.md` para arquitectura, `docs/decisions.md` para ADRs, y `odd/tasks/` para feature docs ODD.
+*Documento generado desde el prompt original de Ops Desk (Engram obs #122). Actualizar conforme avance el proyecto.*

@@ -314,39 +314,81 @@ Ninguna tarea se considera terminada hasta cumplir:
 
 ---
 
-## REGLAS DE ACTUALIZACIÓN TECNOLÓGICA OBLIGATORIA (permanente, aplica a todas las sesiones y todos los proyectos)
+## REGLAS DE ACTUALIZACIÓN TECNOLÓGICA OBLIGATORIA (permanente, aplica a TODOS los proyectos de Ops Desk: ops-desk, ispipa, riego, GeoSnap, skincare, etc.)
 
-**Regla de oro:** Antes de implementar cualquier funcionalidad, verificar SIEMPRE la documentación oficial de la tecnología (angular.dev, FastAPI docs, etc.) y usar los patrones más recientes estables. Nunca usar APIs legacy sin autorización explícita del usuario.
+**Regla de oro absoluta:** Antes de implementar ANY funcionalidad en ANY tecnología dentro de Ops Desk, verificar SIEMPRE la documentación oficial correspondiente. "Cuando tengas duda, consulta docs oficiales" es el principio rector para TODAS las capas, no solo frontend.
 
-### Frontend Angular 22.3.4 (obligatorio)
-- Usar `@Service()` (Angular 22.1+) en lugar de `@Injectable({ providedIn: 'root' })`
-- Usar `inject()` para DI en componentes en lugar de constructor DI
-- Usar `signal()` para estado de componentes en lugar de `this.propiedad`
-- Usar Signal Forms (`@angular/forms/signals`) para formularios: `form(model, schemaFn)`, `[formField]` (importar `FormField` desde `@angular/forms/signals`), validators `required()`, `minLength()`, `email()`, `pattern()`, `validate()` dentro de la schema function
-- Con `[formField]` el atributo HTML `required` está PROHIBIDO (error NG8022): validar solo desde el schema
-- No usar `standalone: true` (default desde v20+)
-- No usar `changeDetection: OnPush` explícito (default v22+)
-- No usar `ngModel` ni `[(ngModel)]` (NG5002 con signals)
-- Interfaces y types en `models/` folder con `export type` en el barrel `index.ts` (requerido por `isolatedModules` TS1205)
-- `err: any` → usar `HttpError` tipado o `unknown`
+### Principio transversal (TODAS las tecnologías)
+1. **Verificar docs oficiales antes de codear:** angular.dev, FastAPI docs (tiangolo.com), SQLAlchemy docs (2.0+), Pydantic v2 docs, pytest docs, Docker docs, OWASP, Semgrep, Trivy, k6 docs, ZAP docs, etc.
+2. **Usar patrones más recientes estables** definidos en la documentación oficial del stack Ops Desk.
+3. **Nunca asumir** que APIs legacy son correctas sin consultar docs primero.
+4. **Siempre que haya duda** → buscar documentación oficial antes que usar conocimiento previo no verificado.
 
-### Backend FastAPI / Python 3.14
-- FastAPI ≥0.115 con `lifespan` async context manager
-- SQLAlchemy 2.0 con async engine y sessionmaker
-- Pydantic v2 con `model_config` y `field_validator`
+### Frontend Angular 22.3.4 (obligatorio en todos los proyectos Angular)
+- `@Service()` (v22.1+) en lugar de `@Injectable({providedIn:'root'})`
+- `inject()` en lugar de constructor DI
+- `signal()` para estado componente en lugar de `this.propiedad`
+- Signal Forms `form(model, schemaFn)` + `[formField]` desde `@angular/forms/signals`
+- Validadores dentro de schema: `required()`, `minLength()`, `email()`, `pattern()`, `validate()`
+- Con `[formField]` → HTML `required` PROHIBIDO (NG8022): validar solo desde schema
+- **No** `standalone: true` (default v20+)
+- **No** `changeDetection: OnPush` explícito (default v22+)
+- **No** `ngModel` ni `[(ngModel)]` (NG5002 con signals)
+- Interfaces/types en `models/` folder con `export type` en barrel `index.ts` (isolatedModules TS1205)
+- `err: HttpError` o `unknown` — **nunca** `any`
+
+### Backend FastAPI / Python 3.14 (obligatorio en todos los proyectos Python)
+- **FastAPI ≥0.115** con `lifespan` async context manager
+- **SQLAlchemy 2.0+** con `async engine` y `sessionmaker`
+- **Pydantic v2** con `model_config` y `field_validator`
 - Alembic para migraciones con SQLAlchemy 2.0
-- `bcrypt` para hash de contraseñas, `pyjwt` para JWT
+- **`bcrypt`** para hash de contraseñas, **`pyjwt`** para JWT
 - Docker: `python:3.14-slim`, usuario no-root (`opsdesk` uid 1000)
+- Middleware de headers de seguridad obligatorios (CSP, HSTS, X-Frame-Options)
+- `# pragma: no cover` solo para código de diagnóstico, no para lógica de negocio
 
-### QA / Testing
-- Tests de integración contra base de datos real (PostgreSQL via Docker), no mocks
-- `httpx.Client` module-scoped con assertion `/health`
-- Slashes trailing en URLs de API (`/api/v1/states/`) para evitar 307 redirect
+### Base de datos PostgreSQL 16 (obligatorio en todos los proyectos con BD)
+- `docker-compose.yml` con PostgreSQL 16-alpine
+- `healthchecks` configurados
+- usuario `opsdesk` non-root uid 1000
+- Migraciones Alembic versionadas, nunca `alembic heads` sin revisión
+- `Base.metadata.create_all(bind=engine)` en lifespan, no crear tablas a mano en producción
 
-### Seguridad
-- Headers de seguridad obligatorios en middleware (CSP, HSTS, X-Frame-Options, etc.)
-- `audit-deps.sh`, `headers-check.sh` obligatorios en CI
-- Checklist extendido B01-B07 (SLSA, Container/Runtime, Zero Trust, Secrets, STRIDE, Logging, DAST)
+### QA / Testing (obligatorio en todos los proyectos con tests)
+- **Tests de integración contra PostgreSQL real**, no mocks
+- `httpx.Client` module-scoped con assertion `"/health"`
+- **Slashes trailing** en URLs de API (`/api/v1/states/`) para evitar 307 redirect
+- Tests unitarios con pytest 8.x, `--tb=short` para errores claros
+- Tests E2E con Playwright ^1.45.0, fixtures reutilizables
+- k6 load tests con thresholds: p95<500ms, http_req_failed<0.01
+
+### Seguridad / Auditoria (obligatorio en todos los proyectos)
+- `security/audit-deps.sh`: `pip-audit`, `npm audit`, `safety`, `osv-scanner`
+- `security/headers-check.sh`: validar CSP, HSTS, X-Frame-Options, etc. en endpoints
+- Checklist B01-B07 extendida (SLSA, Container/Runtime, Zero Trust, Secrets, STRIDE, Logging, DAST)
+- Semgrep rules actualizadas en CI
+- `pip-audit --format=json` en cada PR
+- Trivy image scanning en CI/CD
+
+### DevOps / Infraestructura (obligatorio en todos los proyectos con Docker)
+- Docker Compose con redes aisladas
+- Non-root users en todos los containers
+- Healthchecks en todos los servicios
+- Variables de entorno en `.env` **nunca** commiteadas
+- `docker-compose up -d --build` como comando estándar
+- `docker system prune` política documentada
+
+---
+
+## ¿Por qué esta regla es permanente?
+
+Esta sección se carga automáticamente en **cada sesión** de Ops Desk vía AGENTS.md. Su propósito es evitar exactamente lo que pasó con la migración a Signal Forms:
+1. Empezar implementando con APIs antiguas (constructor DI, ngModel, standalone:true)
+2. Dudar sobre la nueva API
+3. Revertir a lo "seguro" sin haber consultado docs oficiales
+4. Terminar con un patrón mixto y documentación inconsistente
+
+Al tener esta regla escrita en AGENTS.md y en Engram memory global (#136), cualquier sesión nueva verifica primero la documentación oficial para cada tecnología del stack antes de implementar.
 
 ---
 
