@@ -396,7 +396,7 @@ Al tener esta regla escrita en AGENTS.md y en Engram memory global (#136), cualq
 
 | Agente | Estado | Notas |
 |--------|--------|-------|
-| Engineering Lead | ✅ Activo (esta sesión) | Dirigiendo FASE 0 → 1 |
+| Engineering Lead | ✅ Activo (esta sesión) | Dirigiendo FASE 0 → 1 → 2 → 3 |
 | Software Architect | ⏳ Pendiente | Se activa en FASE 1 |
 | Angular Frontend Dev | ✅ FASE 0 completada | Scaffold + incidents feature |
 | Backend Developer | ✅ FASE 0 completada | FastAPI + 12 tests |
