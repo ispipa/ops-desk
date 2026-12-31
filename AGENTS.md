@@ -314,6 +314,42 @@ Ninguna tarea se considera terminada hasta cumplir:
 
 ---
 
+## REGLAS DE ACTUALIZACIÓN TECNOLÓGICA OBLIGATORIA (permanente, aplica a todas las sesiones y todos los proyectos)
+
+**Regla de oro:** Antes de implementar cualquier funcionalidad, verificar SIEMPRE la documentación oficial de la tecnología (angular.dev, FastAPI docs, etc.) y usar los patrones más recientes estables. Nunca usar APIs legacy sin autorización explícita del usuario.
+
+### Frontend Angular 22.3.4 (obligatorio)
+- Usar `@Service()` (Angular 22.1+) en lugar de `@Injectable({ providedIn: 'root' })`
+- Usar `inject()` para DI en componentes en lugar de constructor DI
+- Usar `signal()` para estado de componentes en lugar de `this.propiedad`
+- Usar Signal Forms (`@angular/forms/signals`) para formularios: `form(model, schemaFn)`, `[formField]` (importar `FormField` desde `@angular/forms/signals`), validators `required()`, `minLength()`, `email()`, `pattern()`, `validate()` dentro de la schema function
+- Con `[formField]` el atributo HTML `required` está PROHIBIDO (error NG8022): validar solo desde el schema
+- No usar `standalone: true` (default desde v20+)
+- No usar `changeDetection: OnPush` explícito (default v22+)
+- No usar `ngModel` ni `[(ngModel)]` (NG5002 con signals)
+- Interfaces y types en `models/` folder con `export type` en el barrel `index.ts` (requerido por `isolatedModules` TS1205)
+- `err: any` → usar `HttpError` tipado o `unknown`
+
+### Backend FastAPI / Python 3.14
+- FastAPI ≥0.115 con `lifespan` async context manager
+- SQLAlchemy 2.0 con async engine y sessionmaker
+- Pydantic v2 con `model_config` y `field_validator`
+- Alembic para migraciones con SQLAlchemy 2.0
+- `bcrypt` para hash de contraseñas, `pyjwt` para JWT
+- Docker: `python:3.14-slim`, usuario no-root (`opsdesk` uid 1000)
+
+### QA / Testing
+- Tests de integración contra base de datos real (PostgreSQL via Docker), no mocks
+- `httpx.Client` module-scoped con assertion `/health`
+- Slashes trailing en URLs de API (`/api/v1/states/`) para evitar 307 redirect
+
+### Seguridad
+- Headers de seguridad obligatorios en middleware (CSP, HSTS, X-Frame-Options, etc.)
+- `audit-deps.sh`, `headers-check.sh` obligatorios en CI
+- Checklist extendido B01-B07 (SLSA, Container/Runtime, Zero Trust, Secrets, STRIDE, Logging, DAST)
+
+---
+
 ## ESTADO ACTUAL
 
 | Agente | Estado | Notas |
