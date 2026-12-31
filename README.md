@@ -108,6 +108,14 @@ Este proyecto sigue **Organic Driven Development (ODD)** con el ecosistema Gentl
 
 - Explorar antes de implementar.
 - Trabajo dividido en tareas verificables con specs S# y tasks T#.
+
+## Comandos de desarrollo
+
+- **Seed data mínimo:** `python -m qa.fixtures.seed_incidents` (crea incidentes base en PostgreSQL)
+- **Orchestración completa (Docker + backend + frontend):** `bash qa/scripts/run-all.sh`
+- **Tests backend (SQLite):** `pytest -q` (desde `.venv/bin/activate`)
+- **Tests frontend (Vitest):** `npm test` desde `frontend/`
+- **Tests e2e (Playwright):** `npm run test:e2e` desde `frontend/` (requiere backend+frontend arriba)
 - Incremental: cada feature se implementa, testa y documenta antes de cerrar.
 - Definition of Done: código revisado, tests pasados, documentación actualizada, cambios integrados vía Git.
 
