@@ -36,3 +36,33 @@ export interface AssigneeCreate {
   email: string;
   role: string;
 }
+
+export interface Operation {
+  id: number;
+  title: string;
+  description: string | null;
+  status: string;
+  priority: string;
+  category: string | null;
+  state_id: number | null;
+  priority_id: number | null;
+  assignee_id: number | null;
+  created_at: string;
+  updated_at: string | null;
+}
+
+export interface OperationCreate {
+  title: string;
+  description?: string | null;
+  priority: string;
+  category?: string | null;
+  state_id?: number | null;
+  priority_id?: number | null;
+  assignee_id?: number | null;
+}
+
+export interface OperationStats {
+  total: number;
+  by_status: Record<string, number>;
+  by_priority: Record<string, number>;
+}
