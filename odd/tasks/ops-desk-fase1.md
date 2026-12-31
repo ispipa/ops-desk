@@ -46,11 +46,11 @@ Scripts/commands documentados en README: levantar Docker, arrancar backend (uvic
 
 | ID | Tarea | Specs | Ruta | Estado |
 |----|-------|-------|------|--------|
-| T1 | Configurar Alembic y primera migración del modelo `incidents` sobre PostgreSQL | S1, S3 | inline | pending |
-| T2 | Ampliar modelo: `tasks`, `comments`, `history` con relaciones | S1 | worker (gentle-ai-worker, surfaces: backend/) | pending |
-| T3 | Ampliar contratos API: endpoints para tasks/comments con Pydantic + OpenAPI | S2 | worker (gentle-ai-worker, surfaces: backend/) | pending |
-| T4 | Tests de integración contra PostgreSQL real (docker compose up + pytest) | S3 | inline + verify | pending |
-| T5 | Frontend: conectar incidents feature a la API real (base URL, estados de carga/error) | S4 | worker (gentle-ai-worker, surfaces: frontend/) | pending |
+| T1 | Configurar Alembic y primera migración del modelo `incidents` sobre PostgreSQL | S1, S3 | inline | ✅ done — commit 042dc82 |
+| T2 | Ampliar modelo: `tasks`, `comments`, `history` con relaciones | S1 | worker (gentle-ai-worker, surfaces: backend/) | ✅ done — commit 042dc82 |
+| T3 | Ampliar contratos API: endpoints para tasks/comments con Pydantic + OpenAPI | S2 | worker (gentle-ai-worker, surfaces: backend/) | ✅ done — commit fef0ecc |
+| T4 | Tests de integración contra PostgreSQL real (docker compose up + pytest) | S3 | inline + verify | ✅ done — commit 0393544 (8 tests passed vs live PG) |
+| T5 | Frontend: conectar incidents feature a la API real (base URL, estados de carga/error) | S4 | worker (gentle-ai-worker, surfaces: frontend/) | ✅ done — commit dbade3a (CSS fix, build OK, proxy + HttpClient configured) |
 | T6 | Configuración de desarrollo: scripts npm/py + documentación README | S5 | inline | pending |
 
 ## Log
@@ -60,6 +60,8 @@ Scripts/commands documentados en README: levantar Docker, arrancar backend (uvic
 - **L3** — «prefiero hacer todo con ODD no porque para ello lo estamos usando y claramente si ya has acabado una etapa ticked etc no deberias de subir esos cambios al remoto?» — Usuario decide ODD formal para todo + push al remoto tras cerrar etapa.
 - **L4** — «si ya puedes crear los .md» — Autoriza crear AGENTS.md y docs derivados del prompt.
 - **L5** — «para mi si el todo.txt es legacy para mi lo deberias de eliminar si ya tenemos tracking por el ODD» — Usuario ordena eliminar `todo.txt`; tracking queda en herramienta `todo` + feature docs.
+- **L6** — «me parece correcto, recuerda lo de las lineas cambiadas ve subiendo poco a poco lo que vayas acabando» — Usuario confirma continuar con T4 y pide commits pequeños y push incremental a medida que se cierra cada tarea.
+- **L7** — T4 cerrada: `qa/backend/test_incidents_flow.py` reescrito (8 tests de integración reales vs PostgreSQL, antes todos skippeados) + `pytest.ini` registra el marker `integration`. Suite: 21 backend unit tests + 8 integration tests, todo verde.
 
 ## Riesgos
 
