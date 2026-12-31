@@ -207,3 +207,115 @@ def delete_comment(db: Session, comment_id: int) -> bool:
     db.delete(db_comment)
     db.commit()
     return True
+
+
+# --- States CRUD ---
+
+def create_state(db: Session, state: schemas.StateCreate) -> models.State:
+    """Persist a new state."""
+    db_state = models.State(
+        name=state.name,
+        description=state.description,
+        color=state.color,
+    )
+    db.add(db_state)
+    db.commit()
+    db.refresh(db_state)
+    return db_state
+
+
+def get_state(db: Session, state_id: int) -> Optional[models.State]:
+    """Fetch a single state by its primary key."""
+    return db.get(models.State, state_id)
+
+
+def list_states(db: Session, skip: int = 0, limit: int = 100) -> list[models.State]:
+    """List states with pagination."""
+    from sqlalchemy import select
+    query = select(models.State).order_by(models.State.id).offset(skip).limit(limit)
+    return list(db.scalars(query).all())
+
+
+def delete_state(db: Session, state_id: int) -> bool:
+    """Remove a state from the database."""
+    db_state = db.get(models.State, state_id)
+    if not db_state:
+        return False
+    db.delete(db_state)
+    db.commit()
+    return True
+
+
+# --- Priorities CRUD ---
+
+def create_priority(db: Session, priority: schemas.PriorityCreate) -> models.Priority:
+    """Persist a new priority."""
+    db_priority = models.Priority(
+        name=priority.name,
+        description=priority.description,
+        color=priority.color,
+    )
+    db.add(db_priority)
+    db.commit()
+    db.refresh(db_priority)
+    return db_priority
+
+
+def get_priority(db: Session, priority_id: int) -> Optional[models.Priority]:
+    """Fetch a single priority by its primary key."""
+    return db.get(models.Priority, priority_id)
+
+
+def list_priorities(db: Session, skip: int = 0, limit: int = 100) -> list[models.Priority]:
+    """List priorities with pagination."""
+    from sqlalchemy import select
+    query = select(models.Priority).order_by(models.Priority.id).offset(skip).limit(limit)
+    return list(db.scalars(query).all())
+
+
+def delete_priority(db: Session, priority_id: int) -> bool:
+    """Remove a priority from the database."""
+    db_priority = db.get(models.Priority, priority_id)
+    if not db_priority:
+        return False
+    db.delete(db_priority)
+    db.commit()
+    return True
+
+
+# --- Assignees CRUD ---
+
+def create_assignee(db: Session, assignee: schemas.AssigneeCreate) -> models.Assignee:
+    """Persist a new assignee."""
+    db_assignee = models.Assignee(
+        name=assignee.name,
+        email=assignee.email,
+        role=assignee.role,
+    )
+    db.add(db_assignee)
+    db.commit()
+    db.refresh(db_assignee)
+    return db_assignee
+
+
+def get_assignee(db: Session, assignee_id: int) -> Optional[models.Assignee]:
+    """Fetch a single assignee by its primary key."""
+    return db.get(models.Assignee, assignee_id)
+
+
+def list_assignees(db: Session, skip: int = 0, limit: int = 100) -> list[models.Assignee]:
+    """List assignees with pagination."""
+    from sqlalchemy import select
+    query = select(models.Assignee).order_by(models.Assignee.id).offset(skip).limit(limit)
+    return list(db.scalars(query).all())
+
+
+def delete_assignee(db: Session, assignee_id: int) -> bool:
+    """Remove an assignee from the database."""
+    db_assignee = db.get(models.Assignee, assignee_id)
+    if not db_assignee:
+        return False
+    db.delete(db_assignee)
+    db.commit()
+    return True
+
