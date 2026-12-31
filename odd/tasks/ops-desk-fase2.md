@@ -52,7 +52,7 @@ Scripts/commands documentados en README: levantar Docker, arrancar backend (uvic
 | ID | Tarea | Specs | Ruta | Estado |
 |----|-------|-------|------|--------|
 | T1 | Implementar autenticación JWT + endpoints de login/logout | S2, S3 | worker (gentle-ai-worker, surfaces: backend/) | ✅ done — commit 429baa5 (register, login, refresh, me, change-password + 13 tests) |
-| T2 | Implementar gestión completa de assignees, estados y prioridades | S1, S3 | worker (gentle-ai-worker, surfaces: backend/) | pending |
+| T2 | Implementar gestión completa de assignees, estados y prioridades | S1, S3 | worker (gentle-ai-worker, surfaces: backend/) | ✅ done — commit c66d31f (states/priorities/assignees CRUD + 12 tests) |
 | T3 | Implementar CRUD completo de comentarios con historial auditivo | S1, S2, S3 | worker (gentle-ai-worker, surfaces: backend/) | pending |
 | T4 | Tests de integración contra PostgreSQL real (docker compose up + pytest) | S3 | inline + verify | pending |
 | T5 | Frontend: conectar autenticación y gestión de estados de carga/error | S4, S5 | worker (gentle-ai-worker, surfaces: frontend/) | pending |
