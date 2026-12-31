@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormField } from '@angular/forms/signals';
 import { form, required } from '@angular/forms/signals';
+import { HttpError } from '../models';
 import { AuthService } from './auth.service';
 import { Router } from '@angular/router';
 
@@ -40,7 +41,7 @@ export class LoginComponent {
     this.submitting.set(true);
     this.auth.login(this.model()).subscribe({
       next: () => this.router.navigateByUrl('/incidents'),
-      error: (err: any) => {
+      error: (err: HttpError) => {
         this.error.set(err?.error?.detail || 'Credenciales inválidas');
         this.submitting.set(false);
       },

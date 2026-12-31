@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormField } from '@angular/forms/signals';
 import { form, required, validate, minLength } from '@angular/forms/signals';
+import { HttpError } from '../models';
 import { AuthService } from './auth.service';
 import { Router } from '@angular/router';
 
@@ -57,7 +58,7 @@ export class RegisterComponent {
     this.submitting.set(true);
     this.auth.register(this.model()).subscribe({
       next: () => this.router.navigateByUrl('/login'),
-      error: (err: any) => {
+      error: (err: HttpError) => {
         this.error.set(err?.error?.detail || 'No se pudo registrar');
         this.submitting.set(false);
       },
