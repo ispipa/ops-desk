@@ -51,7 +51,7 @@ Scripts/commands documentados en README: levantar Docker, arrancar backend (uvic
 | T3 | Ampliar contratos API: endpoints para tasks/comments con Pydantic + OpenAPI | S2 | worker (gentle-ai-worker, surfaces: backend/) | ✅ done — commit fef0ecc |
 | T4 | Tests de integración contra PostgreSQL real (docker compose up + pytest) | S3 | inline + verify | ✅ done — commit 0393544 (8 tests passed vs live PG) |
 | T5 | Frontend: conectar incidents feature a la API real (base URL, estados de carga/error) | S4 | worker (gentle-ai-worker, surfaces: frontend/) | ✅ done — commit dbade3a (CSS fix, build OK, proxy + HttpClient configured) |
-| T6 | Configuración de desarrollo: scripts npm/py + documentación README | S5 | inline | pending |
+| T6 | Configuración de desarrollo: scripts npm/py + documentación README | S5 | inline | ✅ done — seed qa/fixtures + script qa/scripts/run-all.sh + README comandos |
 
 ## Log
 
@@ -62,6 +62,7 @@ Scripts/commands documentados en README: levantar Docker, arrancar backend (uvic
 - **L5** — «para mi si el todo.txt es legacy para mi lo deberias de eliminar si ya tenemos tracking por el ODD» — Usuario ordena eliminar `todo.txt`; tracking queda en herramienta `todo` + feature docs.
 - **L6** — «me parece correcto, recuerda lo de las lineas cambiadas ve subiendo poco a poco lo que vayas acabando» — Usuario confirma continuar con T4 y pide commits pequeños y push incremental a medida que se cierra cada tarea.
 - **L7** — T4 cerrada: `qa/backend/test_incidents_flow.py` reescrito (8 tests de integración reales vs PostgreSQL, antes todos skippeados) + `pytest.ini` registra el marker `integration`. Suite: 21 backend unit tests + 8 integration tests, todo verde.
+- **L8** — T6 cerrada: seed mínimo (`qa/fixtures/seed_incidents.py`, verificado: «Seeded 2 incidents» contra PostgreSQL), script de orquestación (`qa/scripts/run-all.sh`), y sección «Comandos de desarrollo» en README. T5 cerrada antes con commit dbade3a (fix CSS badges).
 
 ## Riesgos
 

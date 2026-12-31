@@ -3,14 +3,14 @@
 Lista de verificación basada en OWASP Top 10, adaptada al stack del proyecto (FastAPI + Angular 22 + PostgreSQL + Docker Compose).
 
 ## A01 — Control de acceso roto
-- [ ] Todos los endpoints validan autenticación (cuando exista auth)
+- [ ] Todos los endpoints validan autenticación (T1: /auth/me y /auth/change-password protegidos con Bearer; incidents/tasks/comments aún abiertos — pendiente de fase futura)
 - [ ] Los recursos se filtran por propietario/rol en el backend, nunca en el frontend
 - [ ] No hay IDOR: `GET /incidents/{id}` no expone datos de otro usuario
 
 ## A02 — Fallos criptográficos
-- [ ] Sin secretos hardcodeados en el repo (chequeado por Gitleaks)
-- [ ] Contraseñas hasheadas (bcrypt/argon2) cuando exista auth
-- [ ] HTTPS en producción; cookies con `Secure`, `HttpOnly`, `SameSite`
+- [x] (T1) Sin secretos JWT hardcodeados en el repo: `JWT_SECRET` se lee de env var, con default de desarrollo documentado para reemplazar en producción (Gitleaks verifica igualmente)
+- [x] (T1) Contraseñas hasheadas con bcrypt (`hash_password` / `verify_password`)
+- [ ] HTTPS en producción; cookies con `Secure`, `HttpOnly`, `SameSite` (aplicable cuando se implementen cookies de sesión)
 
 ## A03 — Inyección
 - [ ] SQL parametrizado vía SQLAlchemy ORM (no concatenación de strings)
@@ -34,7 +34,13 @@ Lista de verificación basada en OWASP Top 10, adaptada al stack del proyecto (F
 - [ ] Dependencias actualizadas en cada release
 
 ## A07 — Fallos de identificación/autenticación
-- [ ] (cuando exista auth) política de contraseñas, MFA, lockout
+- [x] (T1) Política de contraseñas: longitud mínima 6 caracteres (Pydantic Field)
+- [x] (T1) Endpoints de auth: register, login, refresh, change-password, me — validan credenciales contra BD
+- [x] (T1) JWT firmados HS256, expiración 60 min configurable (JWT_EXPIRE_MINUTES)
+- [x] (T1) Tokens inválidos/expirados → decode_access_token retorna None → 401
+- [x] (T1) Login con password incorrecta o usuario inexistente → 401 (mismo mensaje, sin enumeración de usuarios)
+- [ ] MFA no implementado (pendiente de fase futura)
+- [ ] Lockout / rate limiting de intentos fallidos de login no implementado (pendiente de fase futura)
 
 ## A08 — Fallos de integridad de software/datos
 - [ ] Dependencias con lockfile (`package-lock.json`); Sin auto-install de versiones flotantes en prod

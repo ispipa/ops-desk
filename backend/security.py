@@ -1,6 +1,7 @@
 """Password hashing and JWT token helpers for Ops Desk auth."""
 
 import os
+import uuid
 from datetime import datetime, timedelta, timezone
 
 import bcrypt
@@ -33,6 +34,7 @@ def create_access_token(subject: str) -> str:
         "sub": subject,
         "iat": now,
         "exp": now + timedelta(minutes=JWT_EXPIRE_MINUTES),
+        "jti": uuid.uuid4().hex,
     }
     return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
 

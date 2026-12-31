@@ -18,6 +18,8 @@ class Incident(Base):
     status = Column(String(20), nullable=False, default="open", index=True)
     priority = Column(String(20), nullable=False, default="medium", index=True)
     category = Column(String(100), nullable=True)
+    state_id = Column(Integer, ForeignKey("states.id", ondelete="SET NULL"), nullable=True, index=True)
+    priority_id = Column(Integer, ForeignKey("priorities.id", ondelete="SET NULL"), nullable=True, index=True)
     created_at = Column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
@@ -38,6 +40,9 @@ class Incident(Base):
         "IncidentHistory", back_populates="incident", cascade="all, delete-orphan"
     )
 
+    state_obj = relationship("State", back_populates="incidents")
+    priority_obj = relationship("Priority", back_populates="incidents")
+
     __table_args__ = (
         Index("ix_incidents_status_priority", "status", "priority"),
     )
@@ -52,6 +57,7 @@ class Task(Base):
     incident_id = Column(
         Integer, ForeignKey("incidents.id", ondelete="CASCADE"), nullable=False, index=True
     )
+    assignee_id = Column(Integer, ForeignKey("assignees.id", ondelete="SET NULL"), nullable=True, index=True)
     title = Column(String(200), nullable=False)
     status = Column(String(20), nullable=False, default="pending", index=True)
     created_at = Column(
@@ -65,6 +71,7 @@ class Task(Base):
     )
 
     incident = relationship("Incident", back_populates="tasks")
+    assignee_obj = relationship("Assignee", back_populates="tasks")
 
     __table_args__ = (
         Index("ix_tasks_incident_status", "incident_id", "status"),
@@ -140,3 +147,75 @@ class User(Base):
     __table_args__ = (
         Index("ix_users_username_email", "username", "email"),
     )
+
+
+class State(Base):
+    """Operational state for incidents/tasks (e.g. open, in_progress, resolved)."""
+
+    __tablename__ = "states"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(50), unique=True, nullable=False, index=True)
+    description = Column(Text, nullable=True)
+    color = Column(String(20), nullable=True)
+    created_at = Column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    updated_at = Column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+        onupdate=func.now(),
+    )
+
+    incidents = relationship("Incident", back_populates="state_obj")
+
+
+
+
+class Priority(Base):
+    """Priority level for incidents/tasks (e.g. low, medium, high, critical)."""
+
+    __tablename__ = "priorities"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(50), unique=True, nullable=False, index=True)
+    description = Column(Text, nullable=True)
+    color = Column(String(20), nullable=True)
+    created_at = Column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    updated_at = Column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+        onupdate=func.now(),
+    )
+
+    incidents = relationship("Incident", back_populates="priority_obj")
+
+
+
+
+class Assignee(Base):
+    """Person or role assigned to tasks."""
+
+    __tablename__ = "assignees"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(100), unique=True, nullable=False, index=True)
+    email = Column(String(200), unique=True, nullable=True, index=True)
+    role = Column(String(100), nullable=True)
+    created_at = Column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    updated_at = Column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+        onupdate=func.now(),
+    )
+
+    tasks = relationship("Task", back_populates="assignee_obj")
+
+

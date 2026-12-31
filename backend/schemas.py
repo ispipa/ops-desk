@@ -136,3 +136,60 @@ class PasswordChange(BaseModel):
 
     old_password: str = Field(..., min_length=6, max_length=200)
     new_password: str = Field(..., min_length=6, max_length=200)
+
+
+class StateCreate(BaseModel):
+    """Payload to create a state."""
+
+    name: str = Field(..., min_length=1, max_length=50)
+    description: Optional[str] = Field(None, max_length=200)
+    color: Optional[str] = Field(None, max_length=20)
+
+
+class StateRead(BaseModel):
+    """State representation returned by the API."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    description: Optional[str] = None
+    color: Optional[str] = None
+
+
+class PriorityCreate(BaseModel):
+    """Payload to create a priority."""
+
+    name: str = Field(..., min_length=1, max_length=50)
+    description: Optional[str] = Field(None, max_length=200)
+    color: Optional[str] = Field(None, max_length=20)
+
+
+class PriorityRead(BaseModel):
+    """Priority representation returned by the API."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    description: Optional[str] = None
+    color: Optional[str] = None
+
+
+class AssigneeCreate(BaseModel):
+    """Payload to create an assignee."""
+
+    name: str = Field(..., min_length=1, max_length=100)
+    email: Optional[str] = Field(None, max_length=200)
+    role: Optional[str] = Field(None, max_length=100)
+
+
+class AssigneeRead(BaseModel):
+    """Assignee representation returned by the API."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    email: Optional[str] = None
+    role: Optional[str] = None
