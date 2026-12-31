@@ -2,24 +2,10 @@ import { Service, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, map, tap } from 'rxjs';
 import { Router } from '@angular/router';
+import { AuthCredentials, RegisterPayload, AuthResponse } from '../models';
+import { HttpError } from '../models/http.models';
 
 const TOKEN_KEY = 'opsdesk_access_token';
-
-export interface AuthCredentials {
-  username: string;
-  password: string;
-}
-
-export interface RegisterPayload {
-  username: string;
-  password: string;
-}
-
-export interface AuthResponse {
-  access_token: string;
-  token_type: string;
-  expires_in: number;
-}
 
 @Service()
 export class AuthService {
@@ -93,5 +79,4 @@ export class AuthService {
   private saveToken(token: string): void {
     localStorage.setItem(TOKEN_KEY, token);
     this.token$.next(token);
-  }
-}
+  }}

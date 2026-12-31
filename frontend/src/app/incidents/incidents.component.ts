@@ -1,14 +1,20 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Incident, IncidentsService } from './incidents.service';
+import { FormField } from '@angular/forms/signals';
+import { form, required } from '@angular/forms/signals';
+import { Incident, IncidentCreate } from '../models';
+import { IncidentsService } from './incidents.service';
 
-type IncidentCreate = Omit<Incident, 'id' | 'created_at' | 'updated_at'>;
+interface IncidentFormData {
+  title: string;
+  description: string;
+  priority: 'low' | 'medium' | 'high' | 'critical';
+  status: 'open' | 'in_progress' | 'resolved' | 'closed';
+  category: string;
+}
 
 @Component({
   selector: 'app-incidents',
-  standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [FormField],
   templateUrl: './incidents.component.html',
   styleUrl: './incidents.component.css',
 })
@@ -19,12 +25,16 @@ export class IncidentsComponent implements OnInit {
   readonly error = signal<string | null>(null);
   readonly loading = signal(false);
 
-  readonly form = new FormGroup({
-    title: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(1)] }),
-    description: new FormControl('', { nonNullable: true }),
-    priority: new FormControl('medium', { nonNullable: true }),
-    status: new FormControl('open', { nonNullable: true }),
-    category: new FormControl('', { nonNullable: true }),
+  readonly model = signal<IncidentFormData>({
+    title: '',
+    description: '',
+    priority: 'medium',
+    status: 'open',
+    category: '',
+  });
+
+  readonly form = form(this.model, (schemaPath) => {
+    required(schemaPath.title);
   });
 
   ngOnInit(): void {
@@ -47,16 +57,22 @@ export class IncidentsComponent implements OnInit {
   }
 
   createIncident(): void {
-    if (this.form.invalid || this.loading()) {
+    if (!this.form().valid() || this.loading()) {
       return;
     }
-    const values = this.form.getRawValue() as IncidentCreate;
+    const values = this.model() as IncidentCreate;
     if (values.title.trim() === '') {
       return;
     }
     this.service.create(values).subscribe({
       next: () => {
-        this.form.reset();
+        this.form().value.set({
+          title: '',
+          description: '',
+          priority: 'medium',
+          status: 'open',
+          category: '',
+        });
         this.loadIncidents();
       },
       error: () => {

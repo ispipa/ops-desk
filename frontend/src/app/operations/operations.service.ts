@@ -1,45 +1,7 @@
 import { Service, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-
-export interface State {
-  id: number;
-  name: string;
-  description: string;
-  color: string;
-}
-
-export interface Priority {
-  id: number;
-  name: string;
-  description: string;
-  color: string;
-}
-
-export interface Assignee {
-  id: number;
-  name: string;
-  email: string;
-  role: string;
-}
-
-export interface StateCreate {
-  name: string;
-  description: string;
-  color: string;
-}
-
-export interface PriorityCreate {
-  name: string;
-  description: string;
-  color: string;
-}
-
-export interface AssigneeCreate {
-  name: string;
-  email: string;
-  role: string;
-}
+import { State, Priority, Assignee, StateCreate, PriorityCreate, AssigneeCreate } from '../models';
 
 @Service()
 export class OperationsService {

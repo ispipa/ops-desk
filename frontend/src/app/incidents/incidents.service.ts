@@ -1,17 +1,7 @@
 import { Service, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-
-export interface Incident {
-  id: number;
-  title: string;
-  description: string;
-  priority: 'low' | 'medium' | 'high' | 'critical';
-  status: 'open' | 'in_progress' | 'resolved' | 'closed';
-  created_at: string;
-  updated_at: string;
-  category: string;
-}
+import { Incident } from '../models';
 
 @Service()
 export class IncidentsService {

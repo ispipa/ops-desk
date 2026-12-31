@@ -1,12 +1,17 @@
 import { Component, inject, signal } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormField } from '@angular/forms/signals';
+import { form, required } from '@angular/forms/signals';
 import { AuthService } from './auth.service';
 import { Router } from '@angular/router';
 
+interface LoginData {
+  username: string;
+  password: string;
+}
+
 @Component({
   selector: 'app-login',
-  standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [FormField],
   templateUrl: './login.component.html',
   styleUrl: './login.component.css',
 })
@@ -17,18 +22,23 @@ export class LoginComponent {
   readonly error = signal<string | null>(null);
   readonly submitting = signal(false);
 
-  readonly form = new FormGroup({
-    username: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-    password: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+  readonly model = signal<LoginData>({ username: '', password: '' });
+
+  readonly form = form(this.model, (schemaPath) => {
+    required(schemaPath.username);
+    required(schemaPath.password);
   });
 
   onSubmit(): void {
-    if (this.form.invalid || this.submitting()) {
+    if (this.submitting()) {
+      return;
+    }
+    if (!this.form().valid()) {
       return;
     }
     this.error.set(null);
     this.submitting.set(true);
-    this.auth.login(this.form.getRawValue()).subscribe({
+    this.auth.login(this.model()).subscribe({
       next: () => this.router.navigateByUrl('/incidents'),
       error: (err: any) => {
         this.error.set(err?.error?.detail || 'Credenciales inválidas');

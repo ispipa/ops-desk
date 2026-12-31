@@ -1,20 +1,20 @@
 <div class="container">
   <h2>Incidents</h2>
 
-  <form [formGroup]="form" (ngSubmit)="createIncident()">
+  <form (ngSubmit)="createIncident()">
     <div class="field">
       <label for="title">Title</label>
-      <input id="title" formControlName="title" />
+      <input id="title" [formField]="form.title" />
     </div>
 
     <div class="field">
       <label for="description">Description</label>
-      <textarea id="description" formControlName="description"></textarea>
+      <textarea id="description" [formField]="form.description"></textarea>
     </div>
 
     <div class="field">
       <label for="priority">Priority</label>
-      <select id="priority" formControlName="priority">
+      <select id="priority" [formField]="form.priority">
         <option value="low">Low</option>
         <option value="medium">Medium</option>
         <option value="high">High</option>
@@ -24,7 +24,7 @@
 
     <div class="field">
       <label for="status">Status</label>
-      <select id="status" formControlName="status">
+      <select id="status" [formField]="form.status">
         <option value="open">Open</option>
         <option value="in_progress">In Progress</option>
         <option value="resolved">Resolved</option>
@@ -34,10 +34,10 @@
 
     <div class="field">
       <label for="category">Category</label>
-      <input id="category" formControlName="category" placeholder="Category" />
+      <input id="category" [formField]="form.category" placeholder="Category" />
     </div>
 
-    <button type="submit" class="btn-primary" [disabled]="form.invalid">Create Incident</button>
+    <button type="submit" class="btn-primary" [disabled]="!form().valid()">Create Incident</button>
   </form>
 
   @if (error()) {
