@@ -254,3 +254,108 @@ class Operation(Base):
         Index("ix_operations_status_priority", "status", "priority"),
     )
 
+
+
+class Integration(Base):
+    """An external integration or service."""
+    __tablename__ = "integrations"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(100), nullable=False, unique=True, index=True)
+    base_url = Column(String(255), nullable=False, index=True)
+    api_key = Column(Text, nullable=False)
+    webhook_secret = Column(Text, nullable=True)
+    enabled = Column(Boolean, nullable=False, default=True)
+    created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now())
+
+    webhook_deliveries = relationship("WebhookDelivery", back_populates="integration")
+
+    __table_args__ = (
+        Index("ix_integration_name", "name"),
+        Index("ix_integration_base_url", "base_url"),
+        Index("ix_integration_enabled", "enabled"),
+    )
+
+
+class WebhookDelivery(Base):
+    """A delivery of a webhook event."""
+    __tablename__ = "webhook_deliveries"
+
+    id = Column(Integer, primary_key=True, index=True)
+    integration_id = Column(Integer, ForeignKey("integrations.id", ondelete="CASCADE"), nullable=False, index=True)
+    webhook_name = Column(String(100), nullable=False, index=True)
+    payload_hash = Column(String(64), nullable=False)  # SHA256 hex hash
+    status = Column(String(20), nullable=False, default="pending", index=True)  # pending, success, failed, dead
+    attempt_count = Column(Integer, nullable=False, default=1)
+    last_attempt_at = Column(DateTime(timezone=True), nullable=True)
+    completed_at = Column(DateTime(timezone=True), nullable=True)
+    error_message = Column(Text, nullable=True)
+    payload_size_bytes = Column(Integer, nullable=True)
+    payload_hash_algorithm = Column(String(10), nullable=True, default="sha256")
+
+    integration = relationship("Integration", back_populates="webhook_deliveries")
+
+    __table_args__ = (
+        Index("ix_webhook_delivery_status", "status"),
+        Index("ix_webhook_delivery_integration_id", "integration_id"),
+        Index("ix_webhook_delivery_webhook_name", "webhook_name"),
+    )
+
+
+class IdempotencyKey(Base):
+    """Tracks idempotency keys for safe retries."""
+    __tablename__ = "idempotency_keys"
+
+    id = Column(Integer, primary_key=True, index=True)
+    key = Column(String(64), nullable=False, unique=True, index=True)
+    operation_type = Column(String(50), nullable=False, index=True)
+    resource_id = Column(Integer, nullable=True, index=True)
+    created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    expires_at = Column(DateTime(timezone=True), nullable=True)
+
+    __table_args__ = (
+        Index("ix_idempotency_key_operation", "operation_type", "resource_id"),
+    )
+
+
+class AuditEvent(Base):
+    """An audit log entry for security and compliance."""
+    __tablename__ = "audit_events"
+
+    id = Column(Integer, primary_key=True, index=True)
+    actor_id = Column(Integer, nullable=True, index=True)
+    actor_type = Column(String(50), nullable=False)
+    entity_type = Column(String(50), nullable=False)
+    entity_id = Column(Integer, nullable=True, index=True)
+    operation = Column(String(50), nullable=False, index=True)
+    payload_json = Column(String(2000), nullable=False)
+    ip_address = Column(String(45), nullable=True)
+    user_agent = Column(String(255), nullable=True)
+    created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
+
+    __table_args__ = (
+        Index("ix_audit_entity", "entity_type", "entity_id"),
+        Index("ix_audit_operation", "operation"),
+        Index("ix_audit_created_at", "created_at"),
+    )
+
+
+class JobExecution(Base):
+    """A single execution of an automation job."""
+    __tablename__ = "job_executions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    job_name = Column(String(100), nullable=False, index=True)
+    status = Column(String(20), nullable=False, index=True)  # pending, running, success, failed, cancelled
+    started_at = Column(DateTime(timezone=True), nullable=False)
+    finished_at = Column(DateTime(timezone=True), nullable=True)
+    error_message = Column(Text, nullable=True)
+    retries = Column(Integer, nullable=False, default=0)
+    succeeded = Column(Boolean, nullable=False, default=False)
+
+    __table_args__ = (
+        Index("ix_job_execution_name", "job_name"),
+        Index("ix_job_execution_status", "status"),
+        Index("ix_job_execution_started_at", "started_at"),
+    )

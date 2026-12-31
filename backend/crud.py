@@ -424,3 +424,65 @@ def get_operations_stats(db: Session) -> dict:
         "by_priority": by_priority_dict,
     }
 
+
+
+def create_integration(db: Session, integration: schemas.IntegrationCreate) -> models.Integration:
+    """Persist a new integration in the database."""
+    db_integration = models.Integration(
+        name=integration.name,
+        base_url=str(integration.base_url),
+        api_key=integration.api_key,
+        webhook_secret=integration.webhook_secret,
+        enabled=integration.enabled,
+    )
+    db.add(db_integration)
+    db.commit()
+    db.refresh(db_integration)
+    return db_integration
+
+
+def get_integration(db: Session, integration_id: int) -> Optional[models.Integration]:
+    """Fetch a single integration by its primary key."""
+    return db.get(models.Integration, integration_id)
+
+
+def list_integrations(
+    db: Session,
+    skip: int = 0,
+    limit: int = 100,
+    name: Optional[str] = None,
+    enabled: Optional[bool] = None,
+) -> list[models.Integration]:
+    """Paginate and filter the integration list."""
+    query = select(models.Integration)
+    if name is not None:
+        query = query.where(models.Integration.name == name)
+    if enabled is not None:
+        query = query.where(models.Integration.enabled == enabled)
+    return query.offset(skip).limit(limit).all()
+
+
+def update_integration(
+    db: Session,
+    integration_id: int,
+    data: dict,
+) -> Optional[models.Integration]:
+    """Apply a partial update to an integration."""
+    db_integration = db.get(models.Integration, integration_id)
+    if db_integration is None:
+        return None
+    for field, value in data.items():
+        setattr(db_integration, field, value)
+    db.commit()
+    db.refresh(db_integration)
+    return db_integration
+
+
+def delete_integration(db: Session, integration_id: int) -> bool:
+    """Delete an integration by its primary key."""
+    db_integration = db.get(models.Integration, integration_id)
+    if db_integration is None:
+        return False
+    db.delete(db_integration)
+    db.commit()
+    return True
