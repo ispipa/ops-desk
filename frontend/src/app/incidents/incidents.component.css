@@ -62,7 +62,7 @@ input, textarea, select {
   color: white;
 }
 
-.badge.priority-medium { background-color: #ffcc00; }
+.badge.priority-low { background-color: #1e7e00; }
 .badge.priority-medium { background-color: #ffcc00; }
 .badge.priority-high { background-color: #ff0000; }
 .badge.priority-critical { background-color: #800080; }
