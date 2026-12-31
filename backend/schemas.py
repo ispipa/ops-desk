@@ -92,3 +92,47 @@ class CommentRead(BaseModel):
     author: str
     body: str
     created_at: datetime
+
+
+class Token(BaseModel):
+    """Payload for JWT token response."""
+
+    access_token: str
+    token_type: str = "bearer"
+
+
+class TokenPayload(BaseModel):
+    """Payload decoded from JWT token."""
+
+    sub: str  # username/email
+    exp: datetime  # expiration
+    iat: datetime  # issued at
+    jti: str | None = None  # JWT ID for revocation
+
+
+class UserCreate(BaseModel):
+    """Payload to create a new user."""
+
+    username: str = Field(..., min_length=1, max_length=100)
+    email: Optional[str] = Field(None, max_length=200)
+    password: str = Field(..., min_length=6, max_length=200)
+
+
+class UserRead(BaseModel):
+    """User representation returned by the API."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    username: str
+    email: Optional[str] = None
+    is_active: bool = True
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+
+
+class PasswordChange(BaseModel):
+    """Payload for password change request."""
+
+    old_password: str = Field(..., min_length=6, max_length=200)
+    new_password: str = Field(..., min_length=6, max_length=200)

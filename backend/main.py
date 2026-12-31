@@ -6,7 +6,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import Response
 
 from .base import Base, engine
-from .routers import incidents, tasks, comments
+from .routers import auth, comments, incidents, tasks
 
 SECURITY_HEADERS = {
     "X-Content-Type-Options": "nosniff",
@@ -46,6 +46,7 @@ def create_app() -> FastAPI:
     app.include_router(incidents.router, prefix="/api/v1")
     app.include_router(tasks.router, prefix="/api/v1")
     app.include_router(comments.router, prefix="/api/v1")
+    app.include_router(auth.router, prefix="/api/v1")
 
     @app.get("/", include_in_schema=False, tags=["root"])
     def root() -> dict[str, str]:
