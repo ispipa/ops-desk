@@ -66,3 +66,14 @@ export interface OperationStats {
   by_status: Record<string, number>;
   by_priority: Record<string, number>;
 }
+
+export interface OperationUpdate {
+  title?: string;
+  description?: string | null;
+  status?: string;
+  priority?: string;
+  category?: string | null;
+  state_id?: number | null;
+  priority_id?: number | null;
+  assignee_id?: number | null;
+}
